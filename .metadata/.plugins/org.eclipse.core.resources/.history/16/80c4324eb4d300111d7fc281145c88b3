@@ -1,0 +1,15 @@
+server: { port: 8081 }
+spring.application.name: auth-service
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+spring.datasource.url: ${DB_URL:jdbc:postgresql://localhost:5433/academiax}
+spring.datasource.username: ${POSTGRES_USER:root}
+spring.datasource.password: ${POSTGRES_PASSWORD:root}
+spring.jpa.hibernate.ddl-auto: update
+spring.jpa.open-in-view: false
+management.endpoints.web.exposure.include: health,info
+DEMO_INSTRUCTOR_EMAIL: ${DEMO_INSTRUCTOR_EMAIL:}
+DEMO_INSTRUCTOR_PASSWORD: ${DEMO_INSTRUCTOR_PASSWORD:}
+DEMO_INSTRUCTOR_NAME: ${DEMO_INSTRUCTOR_NAME:Demo Instructor}
+DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:}
+DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:}
+DEMO_ADMIN_NAME: ${DEMO_ADMIN_NAME:Demo Administrator}

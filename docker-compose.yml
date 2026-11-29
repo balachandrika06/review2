@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_DB: academiax
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  eureka-server:
+    build: ./spring/eureka-server
+    ports: ["8761:8761"]
+  auth-service:
+    build: ./spring/auth-service
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      JWT_SECRET: ${JWT_SECRET}
+      DB_URL: jdbc:postgresql://postgres:5432/academiax
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      DEMO_INSTRUCTOR_EMAIL: ${DEMO_INSTRUCTOR_EMAIL:-}
+      DEMO_INSTRUCTOR_PASSWORD: ${DEMO_INSTRUCTOR_PASSWORD:-}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+    depends_on:
+      eureka-server: { condition: service_started }
+      postgres: { condition: service_healthy }
+  course-service:
+    build: ./spring/course-service
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      DB_URL: jdbc:postgresql://postgres:5432/academiax
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    depends_on:
+      eureka-server: { condition: service_started }
+      postgres: { condition: service_healthy }
+  enrollment-service:
+    build: ./spring/enrollment-service
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      COURSE_URL: http://course-service:8082
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      DB_URL: jdbc:postgresql://postgres:5432/academiax
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+    depends_on:
+      eureka-server: { condition: service_started }
+      course-service: { condition: service_started }
+      postgres: { condition: service_healthy }
+  payment-service:
+    build: ./spring/payment-service
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      ENROLLMENT_URL: http://enrollment-service:8083
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      DB_URL: jdbc:postgresql://postgres:5432/academiax
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+    depends_on:
+      eureka-server: { condition: service_started }
+      enrollment-service: { condition: service_started }
+      postgres: { condition: service_healthy }
+  api-gateway:
+    build: ./spring/api-gateway
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka
+      JWT_SECRET: ${JWT_SECRET}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+    depends_on: [eureka-server, auth-service, course-service, enrollment-service, payment-service]
+    ports: ["8080:8080"]
+  frontend:
+    build: ./frontend
+    depends_on: [api-gateway]
+    ports: ["5173:80"]
+
+volumes:
+  postgres-data:

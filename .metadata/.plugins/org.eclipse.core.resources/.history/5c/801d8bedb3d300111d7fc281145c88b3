@@ -1,0 +1,10 @@
+server: { port: 8083 }
+spring.application.name: enrollment-service
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+spring.datasource.url: ${DB_URL:jdbc:postgresql://localhost:5432/academiax}
+spring.datasource.username: ${POSTGRES_USER:root}
+spring.datasource.password: ${POSTGRES_PASSWORD:root}
+spring.jpa.hibernate.ddl-auto: update
+spring.jpa.open-in-view: false
+
+INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:local-demo-internal-token-change-me}

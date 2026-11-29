@@ -1,0 +1,9 @@
+**/node_modules
+**/target
+**/.metadata
+**/.settings
+**/.classpath
+**/.project
+.git
+.env
+*.zip
